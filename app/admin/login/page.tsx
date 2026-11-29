@@ -26,7 +26,8 @@ async function nextState(): Promise<State> {
   const { data: profile } = await supabase
     .from('users').select('role').eq('id', session.user.id).maybeSingle()
   if (!profile || !isStaffRole(profile.role)) {
-    await supabase.auth.signOut()
+    /* この端末のログインだけを終える（保護者がほかの端末で使っているログインまで終わらせない） */
+    await supabase.auth.signOut({ scope: 'local' })
     return { step: 'password', error: 'この画面は管理者（栄養士）専用です' }
   }
 
@@ -120,7 +121,7 @@ export default function AdminLoginPage() {
   }
 
   async function switchAccount() {
-    await supabase.auth.signOut()
+    await supabase.auth.signOut({ scope: 'local' })
     setEnrollment(null); setError(null); setCode('')
     setState({ step: 'password' })
   }
