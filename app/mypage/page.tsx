@@ -3,7 +3,8 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { useLoadEffect, fetchJson } from '@/lib/useLoadEffect'
-import type { Favorite, FavoritesResponse, GuardianQuestion, QuestionsResponse } from '@/lib/apiTypes'
+import type { Favorite, FavoritesResponse, GuardianQuestion, QuestionsResponse, EventsResponse, EventLikesResponse, FoodEvent } from '@/lib/apiTypes'
+import AdminImg from '@/components/AdminImg'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -27,6 +28,8 @@ export default function MyPage() {
 
   const [allergens, setAllergens] = useState<Record<string, boolean>>({})
   const [favorites, setFavorites] = useState<Favorite[]>([])
+  /** いいねした食育（新しい順） */
+  const [likedEvents, setLikedEvents] = useState<FoodEvent[]>([])
   const [questions, setQuestions] = useState<GuardianQuestion[]>([])
 
   const notify = (text: string, error = false) => {
@@ -52,8 +55,18 @@ export default function MyPage() {
 
     /* 小さい写真（お盆全体 → 主菜 → 他の料理）はサーバー側で選んで返す */
     if (tab === 'favorites') {
-      const r = await fetchJson<FavoritesResponse>('/api/guardian/favorites')
-      return { kind: 'favorites' as const, list: r.ok ? r.json.favorites : [] }
+      /* 献立のお気に入りと、いいねした食育を一緒に読む */
+      const [fav, events, likes] = await Promise.all([
+        fetchJson<FavoritesResponse>('/api/guardian/favorites'),
+        fetchJson<EventsResponse>('/api/events'),
+        fetchJson<EventLikesResponse>('/api/events/likes'),
+      ])
+      const mine = new Set(likes.ok ? likes.json.mine : [])
+      return {
+        kind: 'favorites' as const,
+        list: fav.ok ? fav.json.favorites : [],
+        liked: events.ok ? events.json.events.filter((e) => mine.has(e.id)) : [],
+      }
     }
 
     /* 自分の質問と、それへの返信（replied_to で紐づくもの）だけを API から取る */
@@ -66,7 +79,7 @@ export default function MyPage() {
   }, [guardian, tab])
 
   const applyTab = (r: Awaited<ReturnType<typeof requestTab>>) => {
-    if (r?.kind === 'favorites') setFavorites(r.list)
+    if (r?.kind === 'favorites') { setFavorites(r.list); setLikedEvents(r.liked) }
     if (r?.kind === 'questions') setQuestions(r.list)
   }
   useLoadEffect(requestTab, applyTab)
@@ -260,6 +273,7 @@ if (!guardian || !child) {
         {/* ---------- お気に入り ---------- */}
         {tab === 'favorites' && (
           <>
+            <h2 className="fa-subtitle" style={{ marginTop: 0 }}>お気に入りの献立</h2>
             {favorites.length === 0 && (
               <p className="fa-empty">
                 まだお気に入りがありません。献立の詳細で「お気に入りに登録する」を押すと、ここに集まります。
@@ -296,6 +310,35 @@ if (!guardian || !child) {
                 </article>
               ))}
             </div>
+
+            {/* いいねした食育：押すと食育の画面のその記録に移る */}
+            <h2 className="fa-subtitle">いいねした食育</h2>
+            {likedEvents.length === 0 ? (
+              <p className="fa-empty">
+                まだいいねした食育がありません。食育のあしあとでハートを押すと、ここに集まります。
+              </p>
+            ) : (
+              <>
+                <div className="fa-likedlist">
+                  {likedEvents.map((e) => (
+                    <Link key={e.id} href={`/food-education#event-${e.id}`} className="fa-likeditem">
+                      {e.photo_view_url ? (
+                        <AdminImg src={e.photo_view_url} alt="" loading="lazy" className="fa-likeditem-photo" />
+                      ) : (
+                        <span className="fa-likeditem-photo is-empty">写真なし</span>
+                      )}
+                      <span style={{ minWidth: 0 }}>
+                        <span className="fa-date">{formatDate(e.event_date)}</span>
+                        <span className="fa-likeditem-title">{e.title}</span>
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+                <Link href="/food-education?filter=liked" className="fa-link">
+                  <p className="fa-more" style={{ marginTop: 10 }}>食育のあしあとで見る →</p>
+                </Link>
+              </>
+            )}
           </>
         )}
 

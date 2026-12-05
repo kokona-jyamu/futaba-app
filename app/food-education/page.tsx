@@ -94,6 +94,10 @@ function FoodEducation() {
   const [myLikes, setMyLikes] = useState<Set<string>>(new Set())
   /** 最新の一覧を読み終えたか（読み終えるまで「まだありません」を出さない） */
   const [loaded, setLoaded] = useState(false)
+  /** これまでの記録を、すべて出すか・いいねしたものだけ出すか */
+  const [pastFilter, setPastFilter] = useState<'all' | 'liked'>(
+    searchParams.get('filter') === 'liked' ? 'liked' : 'all'
+  )
   /** レシピを開いている食育 */
   const [openRecipes, setOpenRecipes] = useState<Set<string>>(new Set())
 
@@ -166,6 +170,9 @@ function FoodEducation() {
   const upcoming = events.filter((e) => phaseOf(e.event_date) === 'upcoming')
   const today = events.filter((e) => phaseOf(e.event_date) === 'today')
   const past = events.filter((e) => phaseOf(e.event_date) === 'past')
+  /* 「いいねしたもの」を選んでいるときは、いいねした記録だけ */
+  const likedPast = past.filter((e) => myLikes.has(e.id))
+  const shownPast = pastFilter === 'liked' ? likedPast : past
   const withRecipe = events.filter((e) => e.recipe_title)
 
   return (
@@ -239,8 +246,27 @@ function FoodEducation() {
             {past.length > 0 && (
               <>
                 <h2 className="fa-subtitle">これまでの食育のあしあと</h2>
+                <div className="fa-typerow" style={{ marginBottom: 12 }}>
+                  <button
+                    onClick={() => setPastFilter('all')}
+                    className={`fa-filterbtn${pastFilter === 'all' ? ' is-on' : ''}`}
+                    aria-pressed={pastFilter === 'all'}
+                  >
+                    すべて（{past.length}）
+                  </button>
+                  <button
+                    onClick={() => setPastFilter('liked')}
+                    className={`fa-filterbtn${pastFilter === 'liked' ? ' is-on' : ''}`}
+                    aria-pressed={pastFilter === 'liked'}
+                  >
+                    いいねしたもの（{likedPast.length}）
+                  </button>
+                </div>
+                {pastFilter === 'liked' && likedPast.length === 0 && (
+                  <p className="fa-empty">まだいいねした記録がありません。気に入った記録のハートを押すと、ここに集まります。</p>
+                )}
                 <div className="fa-grid">
-                  {past.map((e) => (
+                  {shownPast.map((e) => (
                     <article key={e.id} id={`event-${e.id}`} className="fa-event">
                       {e.photo_view_url ? (
                         <Image

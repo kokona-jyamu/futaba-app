@@ -140,3 +140,21 @@
 }
 /* お気に入り：Material Symbols の星 */
 .fa-fav-icon { flex: 0 0 auto; }
+/* いいねした食育（お気に入りタブ） */
+.fa-likedlist { display: grid; gap: 8px; }
+@media (min-width: 700px) { .fa-likedlist { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.fa-likeditem {
+  display: flex; align-items: center; gap: 12px; padding: 10px;
+  border: 1px solid var(--fa-line); border-radius: var(--fa-r);
+  background: var(--fa-card); color: var(--fa-ink); text-decoration: none;
+}
+.fa-likeditem:hover { border-color: var(--fa-brand); background: var(--fa-brand-soft); }
+.fa-likeditem-photo {
+  flex: 0 0 auto; width: 64px; height: 64px; border-radius: 10px; object-fit: cover;
+}
+.fa-likeditem-photo.is-empty {
+  display: grid; place-items: center; background: var(--fa-brand-soft);
+  color: var(--fa-brand-deep); font-size: 10.5px;
+}
+.fa-likeditem .fa-date { display: block; }
+.fa-likeditem-title { display: block; margin-top: 2px; font-size: 14px; font-weight: 700; }
