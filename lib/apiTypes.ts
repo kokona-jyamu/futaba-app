@@ -110,6 +110,11 @@ export type PhotoUploadUrlResponse = {
   publicUrl: string | null
 }
 
+/** 地域だより：千葉市の緊急情報（題名・日付・リンクだけ） */
+export type CommunityResponse = {
+  emergency: { title: string; url: string; date: string | null }[]
+}
+
 /** 食育の動画のアップロード先（1回だけ使える URL） */
 export type VideoUploadUrlResponse = { path: string; token: string }
 

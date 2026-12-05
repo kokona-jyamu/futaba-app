@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { formatDate } from '@/lib/menu'
 import AllergenTiles from '@/components/AllergenTiles'
+import CommunityNews from '@/components/CommunityNews'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useGuardian } from '@/lib/useGuardian'
@@ -190,7 +191,7 @@ export default function Home() {
                         ? `次回：${formatDate(upcoming[0].event_date)} ${upcoming[0].title}`
                         : '食育の記録とおうちでできるレシピ')}
                       {tab === 'アレルゲン' && '使っていない献立を探す'}
-                      {tab === '地域だより' && '準備中'}
+                      {tab === '地域だより' && '千葉市・緑区のお知らせ、近くのお店'}
                     </span>
                   </button>
                 ))}
@@ -367,13 +368,7 @@ export default function Home() {
 
           {/* ===== 地域だより ===== */}
           {activeTab === '地域だより' && (
-            <div className="fa-soon">
-              <p className="fa-soon-title">地域だより</p>
-              <p className="fa-soon-text">
-                地域のお店・施設の最新情報を<br />ここでお届けする予定です。
-              </p>
-              <p className="fa-soon-text" style={{ marginTop: 16, opacity: .7 }}>（準備中）</p>
-            </div>
+            <CommunityNews />
           )}
 
         </div>

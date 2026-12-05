@@ -515,3 +515,24 @@
 /* 食育の記録のカードの中に開くレシピ */
 .fa-recipe--inline { margin-top: 10px; padding: 14px; }
 .fa-recipe--inline .fa-recipe-title { margin-top: 0; }
+
+/* ==================================================================
+   地域だより（リンク集・千葉市の緊急情報）
+   ================================================================== */
+.fa-cnews { display: grid; gap: 10px; }
+@media (min-width: 700px) { .fa-cnews { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.fa-cnews-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px 16px; border: 1px solid var(--fa-line); border-radius: var(--fa-r);
+  background: var(--fa-card); box-shadow: var(--fa-shadow);
+  color: var(--fa-ink); text-decoration: none;
+}
+.fa-cnews-item:hover { border-color: var(--fa-brand); background: var(--fa-brand-soft); }
+.fa-cnews-item:focus-visible { outline: 2px solid var(--fa-brand); outline-offset: 2px; }
+.fa-cnews-label { display: block; font-size: 15px; font-weight: 700; }
+.fa-cnews-sub { display: block; margin-top: 2px; font-size: 12.5px; line-height: 1.6; color: var(--fa-ink-2); }
+.fa-cnews-src { display: block; margin-top: 4px; font-size: 11px; color: var(--fa-muted); }
+.fa-cnews-arrow { flex: 0 0 auto; color: var(--fa-ink-2); }
+.fa-cnews-emg { margin: 6px 0 8px; padding-left: 1.2em; display: grid; gap: 4px; }
+.fa-cnews-emg a { color: var(--fa-apricot-ink); font-weight: 700; }
+.fa-cnews-emg span { margin-left: 8px; font-size: 11.5px; color: var(--fa-ink-2); }
