@@ -511,3 +511,7 @@
   text-decoration: none; font-weight: 700;
 }
 .fa-callbtn:hover { background: var(--fa-rose-soft); }
+
+/* 食育の記録のカードの中に開くレシピ */
+.fa-recipe--inline { margin-top: 10px; padding: 14px; }
+.fa-recipe--inline .fa-recipe-title { margin-top: 0; }

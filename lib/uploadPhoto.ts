@@ -2,16 +2,19 @@
  *
  * 保存先はサーバーが決め（園ごとのフォルダ）、1回だけ使える URL に直接送る。
  * 献立の写真は公開の場所（表示用の URL を返す）、食育の写真は非公開の場所（保存場所を返す）に入れる。
+ * 送る前に写真を小さくする（保護者の画面ですぐ表示されるように）。
  */
 'use client'
 
 import { supabase } from '@/lib/supabase'
 import { fetchJson } from '@/lib/useLoadEffect'
 import type { PhotoUploadUrlResponse } from '@/lib/apiTypes'
+import { compressImage } from '@/lib/compressImage'
 
 type Uploaded = { ok: true; path: string; url: string | null } | { ok: false; error: string }
 
-async function upload(file: File, bucket: string, prefix?: 'event'): Promise<Uploaded> {
+async function upload(original: File, bucket: string, prefix?: 'event'): Promise<Uploaded> {
+  const file = await compressImage(original)
   const r = await fetchJson<PhotoUploadUrlResponse>('/api/admin/photos/upload-url', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

@@ -19,6 +19,7 @@ import { todayStr, nowJST, monthEnd } from '@/lib/date'
 import type { Tables } from '@/lib/database.types'
 import type { Attendance, EventsResponse, FoodEvent } from '@/lib/apiTypes'
 import { fetchJson } from '@/lib/useLoadEffect'
+import { saveCachedEvents } from '@/lib/eventsCache'
 
 /* 一覧に使う列だけを DB の型から取り出す */
 type Menu = Pick<Tables<'menus'>, 'id' | 'served_date' | 'title' | 'nutritionist_comment'>
@@ -64,7 +65,7 @@ export default function Home() {
 
       /* 食育はサーバーから読む（写真は園の関係者だけが見られる場所にあるため） */
       const r = await fetchJson<EventsResponse>('/api/events')
-      if (r.ok) setEvents(r.json.events)
+      if (r.ok) { setEvents(r.json.events); saveCachedEvents(r.json.events) }
     }
     fetchData()
   }, [schoolId])
@@ -334,11 +335,14 @@ export default function Home() {
                   <h2 className="fa-subtitle">最近の食育活動</h2>
                   <div className="fa-grid">
                     {pastEvents.slice(0, 3).map((e) => (
-                      <div key={e.id} className="fa-linkcard">
-                        <p className="fa-date">{formatDate(e.event_date)}</p>
-                        <p className="fa-linktitle">{e.title}</p>
-                        {e.description && <p className="fa-linktext">{e.description}</p>}
-                      </div>
+                      <Link key={e.id} href={`/food-education#event-${e.id}`} className="fa-link">
+                        <article className="fa-linkcard">
+                          <p className="fa-date">{formatDate(e.event_date)}</p>
+                          <p className="fa-linktitle">{e.title}</p>
+                          {e.description && <p className="fa-linktext">{e.description}</p>}
+                          <p className="fa-more">詳しく見る →</p>
+                        </article>
+                      </Link>
                     ))}
                   </div>
                   <Link href="/food-education" className="fa-link">

@@ -2,10 +2,12 @@
  *
  * 予告と記録の区別は event_date で判定する。
  * status 列は使わない（切り替え忘れで予告が残る事故を防ぐため）。
+ * 一覧は、ホームで読んだ控えがあればすぐ出し、そのあと最新に読み直す。
+ * #event-<id> 付きで開いたときは、その食育の位置まで移る（ホームの「最近の食育活動」から）。
  */
 'use client'
 
-import { Suspense, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { useLoadEffect, fetchJson } from '@/lib/useLoadEffect'
 import type { EventLikesResponse, EventLikeResponse, EventsResponse } from '@/lib/apiTypes'
@@ -15,6 +17,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import Icon from '@/components/Icon'
 import EventVideo from '@/components/EventVideo'
+import { loadCachedEvents, saveCachedEvents } from '@/lib/eventsCache'
 
 type Event = {
   id: string
@@ -48,6 +51,30 @@ const requestLikes = async () => {
  */
 const requestEvents = () => fetchJson<EventsResponse>('/api/events')
 
+/** ホームで読んだ控え（あればすぐ出す） */
+const requestCached = async () => loadCachedEvents()
+
+/** 1つの食育のレシピ（記録のカードの中と、「家でやる食育」タブで使う） */
+function RecipeBody({ event }: { event: Event }) {
+  return (
+    <>
+      <p className="fa-recipe-title">{event.recipe_title}</p>
+      {event.recipe_ingredients && event.recipe_ingredients.length > 0 && (
+        <>
+          <p className="fa-recipe-h">材料</p>
+          <p className="fa-recipe-ing">{event.recipe_ingredients.join('　')}</p>
+        </>
+      )}
+      {event.recipe_steps && (
+        <div className="fa-recipe-steps">
+          <p className="fa-recipe-h">作り方</p>
+          <p>{event.recipe_steps}</p>
+        </div>
+      )}
+    </>
+  )
+}
+
 /* useSearchParams を使うため Suspense で囲む（静的に生成するページの決まり） */
 export default function FoodEducationPage() {
   return (
@@ -65,10 +92,32 @@ function FoodEducation() {
   )
   const [likeCounts, setLikeCounts] = useState<{ [key: string]: number }>({})
   const [myLikes, setMyLikes] = useState<Set<string>>(new Set())
+  /** 最新の一覧を読み終えたか（読み終えるまで「まだありません」を出さない） */
+  const [loaded, setLoaded] = useState(false)
+  /** レシピを開いている食育 */
+  const [openRecipes, setOpenRecipes] = useState<Set<string>>(new Set())
 
-  useLoadEffect(requestEvents, (r) => {
-    if (r.ok) setEvents(r.json.events)
+  useLoadEffect(requestCached, (cached) => {
+    if (cached) { setEvents(cached); setLoaded(true) }
   })
+  useLoadEffect(requestEvents, (r) => {
+    if (r.ok) { setEvents(r.json.events); saveCachedEvents(r.json.events) }
+    setLoaded(true)
+  })
+
+  /* #event-<id> 付きで開いたときは、一覧が出てからその食育まで移る */
+  useEffect(() => {
+    if (!loaded || !window.location.hash.startsWith('#event-')) return
+    document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ block: 'start' })
+  }, [loaded])
+
+  const toggleRecipe = (id: string) =>
+    setOpenRecipes((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
 
   useLoadEffect(requestLikes, (r) => {
     if (!r) return
@@ -192,7 +241,7 @@ function FoodEducation() {
                 <h2 className="fa-subtitle">これまでの食育のあしあと</h2>
                 <div className="fa-grid">
                   {past.map((e) => (
-                    <article key={e.id} className="fa-event">
+                    <article key={e.id} id={`event-${e.id}`} className="fa-event">
                       {e.photo_view_url ? (
                         <Image
                           src={e.photo_view_url}
@@ -223,9 +272,19 @@ function FoodEducation() {
                           </button>
 
                           {e.recipe_title && (
-                            <button onClick={() => setTab('recipes')} className="fa-textlink">
-                              家でも作れるレシピを見る →
+                            <button
+                              onClick={() => toggleRecipe(e.id)}
+                              className="fa-textlink"
+                              aria-expanded={openRecipes.has(e.id)}
+                            >
+                              {openRecipes.has(e.id) ? 'レシピを閉じる ▲' : '家でも作れるレシピを見る ▼'}
                             </button>
+                          )}
+                          {/* この食育のレシピだけを、カードの中に開く */}
+                          {e.recipe_title && openRecipes.has(e.id) && (
+                            <div className="fa-recipe fa-recipe--inline">
+                              <RecipeBody event={e} />
+                            </div>
                           )}
                         </div>
                       </div>
@@ -236,7 +295,7 @@ function FoodEducation() {
             )}
 
             {events.length === 0 && (
-              <p className="fa-empty">まだ食育の記録がありません。</p>
+              <p className="fa-empty">{loaded ? 'まだ食育の記録がありません。' : '読み込んでいます…'}</p>
             )}
           </>
         )}
@@ -245,27 +304,13 @@ function FoodEducation() {
         {tab === 'recipes' && (
           <>
             {withRecipe.length === 0 && (
-              <p className="fa-empty">まだレシピの登録がありません。</p>
+              <p className="fa-empty">{loaded ? 'まだレシピの登録がありません。' : '読み込んでいます…'}</p>
             )}
             <div className="fa-grid fa-grid--2">
               {withRecipe.map((e) => (
                 <article key={e.id} className="fa-recipe">
                   <p className="fa-recipe-from">{e.title}より</p>
-                  <p className="fa-recipe-title">{e.recipe_title}</p>
-
-                  {e.recipe_ingredients && e.recipe_ingredients.length > 0 && (
-                    <>
-                      <p className="fa-recipe-h">材料</p>
-                      <p className="fa-recipe-ing">{e.recipe_ingredients.join('　')}</p>
-                    </>
-                  )}
-
-                  {e.recipe_steps && (
-                    <div className="fa-recipe-steps">
-                      <p className="fa-recipe-h">作り方</p>
-                      <p>{e.recipe_steps}</p>
-                    </div>
-                  )}
+                  <RecipeBody event={e} />
                 </article>
               ))}
             </div>
