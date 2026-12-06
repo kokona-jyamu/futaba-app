@@ -28,6 +28,8 @@ export const metadata: Metadata = {
   description: "ふたば保育園の給食の献立・食育の記録・おやすみの連絡",
   /* iPhone でホーム画面に追加したときの名前 */
   appleWebApp: { title: "ふたば給食" },
+  /* ホーム画面に追加したときの設定。管理画面は app/admin/layout.tsx で職員用に差し替える */
+  manifest: "/manifest.webmanifest",
 };
 
 export default function RootLayout({
