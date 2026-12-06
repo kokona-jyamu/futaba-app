@@ -9,6 +9,8 @@ import './styles/futaba-mypage.css';
 import './styles/futaba-allergen.css';
 import './styles/futaba-allergen2.css';
 import './styles/futaba-menu.css';
+/* マテリアルデザイン風の見た目（いちばん最後に読み込む。消すと元の見た目に戻る） */
+import './styles/futaba-material.css';
 
 /* 本文の字体：Google の日本語フォント Noto Sans JP（このアプリのサーバーから配信される）。
    日本語の文字は、表示に必要な分だけが読み込まれる */

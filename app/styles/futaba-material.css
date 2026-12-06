@@ -1,0 +1,181 @@
+/* ==================================================================
+   futaba-app / マテリアルデザイン3（M3）風の見た目
+   ほかの CSS の「後」に読み込み、見た目だけを上書きする（画面の作り・動きは変えない）
+   app/layout.tsx:
+     import './styles/futaba-material.css'   ← いちばん最後
+   元の見た目に戻すときは、layout.tsx のこの1行を消すだけでよい。
+
+   考え方（M3）
+   - 影と線を減らし、色の濃さ（トーン）で面を分ける
+   - 色はテーマの --fa-brand から作る（テーマ色を変えても同じ考え方で色が付く）
+   - ボタンは丸い形（ピル）、選ぶものは角丸8px、太字を減らして落ち着かせる
+   ================================================================== */
+
+:root {
+  /* 面の色：背景 → カード → 強調、の順に少しずつブランド色を混ぜる */
+  --m3-surface: color-mix(in srgb, var(--fa-brand) 3%, #FFFFFF);
+  --m3-container-low: color-mix(in srgb, var(--fa-brand) 6%, #FFFFFF);
+  --m3-container: color-mix(in srgb, var(--fa-brand) 10%, #FFFFFF);
+  --m3-container-high: color-mix(in srgb, var(--fa-brand) 14%, #FFFFFF);
+  /* 主な色と、その「入れ物」の色（大事なカード・選んでいるもの） */
+  --m3-primary: var(--fa-brand-deep);
+  --m3-primary-container: color-mix(in srgb, var(--fa-brand) 26%, #FFFFFF);
+  --m3-on-primary-container: color-mix(in srgb, var(--fa-brand-deep) 72%, #000000);
+  /* 線（必要なところだけ）と、押したときの薄い色 */
+  --m3-outline: #85736F;
+  --m3-outline-variant: color-mix(in srgb, var(--fa-brand) 16%, #D8D0CD);
+  --m3-hover: color-mix(in srgb, var(--fa-brand-deep) 8%, transparent);
+  /* お知らせ（スナックバー）の色 */
+  --m3-inverse: #362F2D;
+  --m3-on-inverse: #FBEEEB;
+}
+
+body { background: var(--m3-surface); }
+
+/* ------------------------------------------------------------------
+   上部バー（保護者の画面）：濃い色の帯をやめ、明るい面に主な色の文字
+   ------------------------------------------------------------------ */
+.fa-topbar {
+  background: var(--m3-surface);
+  border-bottom: 1px solid var(--m3-outline-variant);
+}
+.fa-brand { color: var(--m3-primary); font-weight: 700; }
+.fa-brandsub { color: var(--fa-ink-2); }
+.fa-navtab { color: var(--fa-ink-2); border-bottom-width: 3px; font-weight: 500; }
+.fa-navtab:hover { color: var(--fa-ink); background: var(--m3-hover); }
+.fa-navtab.is-on { color: var(--m3-primary); border-bottom-color: var(--m3-primary); font-weight: 700; }
+.fa-logout { border-color: var(--m3-outline); color: var(--fa-ink-2); }
+.fa-logout:hover { background: var(--m3-hover); }
+
+.fa-avatarbtn {
+  border-color: transparent; background: var(--m3-primary-container); color: var(--m3-on-primary-container);
+}
+.fa-avatarbtn:hover { background: color-mix(in srgb, var(--m3-primary-container) 85%, var(--fa-brand-deep)); }
+.fa-avatarbtn .fa-avatar { background: var(--m3-primary); color: #FFFFFF; }
+
+/* 管理画面の見出し */
+.fa-title { color: var(--m3-primary); letter-spacing: 0; }
+
+/* ------------------------------------------------------------------
+   カード：線と影をやめ、少し色の付いた面にする
+   ------------------------------------------------------------------ */
+.fa-card {
+  background: var(--m3-container-low);
+  border-color: transparent;
+  box-shadow: none;
+}
+.fa-cardtitle, .fa-sectiontitle { font-weight: 700; }
+.fa-subtitle { color: var(--fa-ink-2); font-weight: 700; }
+
+/* 大事なカード（おやすみの連絡・合計の食数・今日の食数）は「入れ物」の色 */
+.fa-pattcard:not(.is-reported) { background: var(--m3-primary-container); }
+.fa-pattcard:not(.is-reported) .fa-pattcard-title,
+.fa-pattcard:not(.is-reported) .fa-pattcard-date,
+.fa-pattcard:not(.is-reported) .fa-pattcard-sub { color: var(--m3-on-primary-container); }
+.fa-pattcard.is-reported { border-color: transparent; }
+
+.fa-totalcard {
+  border-color: transparent; box-shadow: none;
+  background: var(--m3-primary-container);
+}
+.fa-totallabel, .fa-totalnum { color: var(--m3-on-primary-container); }
+
+.fa-homecount { background: var(--m3-primary-container); }
+.fa-homecount:hover { border-color: transparent; filter: brightness(.98); }
+.fa-homecount-num, .fa-homecount-more { color: var(--m3-on-primary-container); }
+
+/* 入口のタイル・やること・メニュー：線のあるカード（押せるもの） */
+.fa-pmenu-item,
+.fa-homemenu-item,
+.fa-todo,
+.fa-likeditem {
+  background: var(--m3-surface);
+  border: 1px solid var(--m3-outline-variant);
+  border-radius: 12px;
+  box-shadow: none;
+}
+.fa-pmenu-item:hover,
+.fa-homemenu-item:hover,
+.fa-todo:hover,
+.fa-likeditem:hover {
+  border-color: var(--m3-outline-variant);
+  background: color-mix(in srgb, var(--m3-surface) 92%, var(--fa-brand-deep));
+}
+.fa-pmenu-label, .fa-homemenu-label { color: var(--m3-primary); }
+
+/* 食数の札 */
+.fa-mealblock { border: none; background: var(--m3-surface); outline: 1px solid var(--m3-outline-variant); }
+.fa-mealblock-head { background: var(--m3-primary-container); color: var(--m3-on-primary-container); }
+
+/* 今日の給食（保護者のホーム） */
+.fa-ptoday { background: var(--m3-container-low); }
+
+/* ------------------------------------------------------------------
+   ボタン：丸い形（ピル）。主なボタンは塗り、ほかは色の薄い塗りか線だけ
+   ------------------------------------------------------------------ */
+.fa-btn { border-radius: 999px; letter-spacing: .01em; }
+.fa-btn--primary { background: var(--m3-primary); }
+.fa-btn--ghost {
+  background: transparent; color: var(--m3-primary);
+  box-shadow: inset 0 0 0 1px var(--m3-outline);
+}
+.fa-btn--ghost:hover:not(:disabled) { background: var(--m3-hover); filter: none; }
+
+.fa-backbtn { border-color: var(--m3-outline); background: transparent; color: var(--m3-primary); }
+.fa-backbtn:hover { background: var(--m3-hover); border-color: var(--m3-outline); }
+
+/* ------------------------------------------------------------------
+   タブ・絞り込み：角丸8pxのチップ。選んでいるものは「入れ物」の色で塗る
+   ------------------------------------------------------------------ */
+.fa-tab,
+.fa-filterbtn {
+  border-radius: 8px;
+  border-color: var(--m3-outline-variant);
+  background: var(--m3-surface);
+  color: var(--fa-ink-2);
+  font-weight: 500;
+}
+.fa-tab:hover,
+.fa-filterbtn:hover { border-color: var(--m3-outline); color: var(--fa-ink); background: var(--m3-hover); }
+.fa-tab.is-on,
+.fa-filterbtn.is-on {
+  border-color: transparent; box-shadow: none;
+  background: var(--m3-primary-container); color: var(--m3-on-primary-container);
+  font-weight: 700;
+}
+
+/* 数の印 */
+.fa-badge { background: var(--m3-primary); color: #FFFFFF; }
+.fa-tag { border-radius: 8px; }
+
+/* ------------------------------------------------------------------
+   入力欄：線で囲む入力欄。選ぶと主な色の太い線
+   ------------------------------------------------------------------ */
+.fa-input {
+  border-color: var(--m3-outline);
+  border-radius: 8px;
+  background: #FFFFFF;
+}
+.fa-input:hover { border-color: var(--fa-ink); }
+.fa-input:focus {
+  border-color: var(--m3-primary);
+  box-shadow: inset 0 0 0 1px var(--m3-primary);
+}
+
+/* 写真を入れる枠 */
+.fa-drop { background: var(--m3-surface); border-color: var(--m3-outline-variant); border-radius: 12px; }
+
+/* ------------------------------------------------------------------
+   お知らせ（画面の下）：うまくいったときは濃い色の帯（M3 のスナックバー）
+   できなかったときは、目立つよう今までどおり赤
+   ------------------------------------------------------------------ */
+.fa-floattoast:not(.is-error) {
+  background: var(--m3-inverse); color: var(--m3-on-inverse);
+  border-color: transparent; border-radius: 8px;
+  font-weight: 500;
+}
+.fa-floattoast:not(.is-error) .fa-floattoast-close {
+  border-color: transparent; background: transparent;
+  color: color-mix(in srgb, var(--fa-brand) 55%, #FFFFFF);
+}
+.fa-floattoast.is-error { border-radius: 8px; }
