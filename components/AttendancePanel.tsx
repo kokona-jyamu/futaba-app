@@ -116,7 +116,10 @@ export default function AttendancePanel({ onNotify }: Props) {
 
       {/* 今日つくるもの */}
       <section className="fa-card" style={{ marginBottom: 16 }}>
-        <h2 className="fa-cardtitle">今日つくるもの</h2>
+        <h2 className="fa-cardtitle">
+          今日つくるもの
+          <span className="fa-mealtotal">{data.total}食</span>
+        </h2>
         {data.showInCounts && hasIndividual && (
           <p className="fa-note" style={{ marginTop: 6 }}>
             除去食の数は、その区分の食数に含まれています。
@@ -134,14 +137,15 @@ export default function AttendancePanel({ onNotify }: Props) {
                 key={c.id}
                 className={`fa-mealblock${c.id === '__unset' ? ' is-unset' : ''}`}
               >
-                <div className="fa-mealblock-head">
-                  <span className="fa-mealblock-name">{c.name}</span>
+                {/* 食形態ごとの札：名前・大きな数字・除去食（黄色の札） */}
+                <div className="fa-mealblock-head">{c.name}</div>
+                <div className="fa-mealblock-main">
                   <span className="fa-mealblock-num">
                     {c.count}<span className="fa-mealblock-unit">食</span>
                   </span>
                   {c.free.length > 0 && (
                     <span className="fa-mealblock-sub">
-                      うち {c.free.reduce((s, f) => s + f.count, 0)}食は個別対応
+                      うち{c.free.reduce((s, f) => s + f.count, 0)}食は個別対応
                     </span>
                   )}
                 </div>

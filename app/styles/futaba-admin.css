@@ -640,40 +640,51 @@
    futaba-app / 食数ブロック（区分×除去）
    ================================================================== */
 
+/* 食形態ごとの札を横に並べる（スマホ2列、広い画面は入るだけ並べる） */
 .fa-mealblocks {
-  display: flex; flex-direction: column; gap: 10px; margin-top: 14px;
+  display: grid; gap: 10px; margin-top: 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 700px) {
+  .fa-mealblocks { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
 }
 .fa-mealblock {
-  border: 0.5px solid var(--fa-line); border-radius: 12px; overflow: hidden;
+  display: flex; flex-direction: column;
+  border: 1.5px solid var(--fa-brand); border-radius: 14px; overflow: hidden;
+  background: var(--fa-card);
 }
+.fa-mealblock.is-unset { border-color: var(--fa-line); }
+
 .fa-mealblock-head {
-  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
-  padding: 11px 14px;
-  background: var(--fa-brand-soft);
+  padding: 8px 12px;
+  background: var(--fa-brand-soft); color: var(--fa-brand-deep);
+  font-size: 14px; font-weight: 700; line-height: 1.4;
 }
-.fa-mealblock.is-unset .fa-mealblock-head { background: #F3F1F0; }
+.fa-mealblock.is-unset .fa-mealblock-head { background: #F3F1F0; color: #6B6461; }
 
-.fa-mealblock-name {
-  font-size: 14px; font-weight: 700; color: var(--fa-brand-deep);
-  min-width: 68px;
-}
-.fa-mealblock.is-unset .fa-mealblock-name { color: #6B6461; }
-
+.fa-mealblock-main { padding: 10px 12px 8px; }
 .fa-mealblock-num {
-  font-size: 22px; font-weight: 700; color: var(--fa-brand-deep);
-  line-height: 1; font-variant-numeric: tabular-nums;
+  display: block; font-size: 38px; font-weight: 700; color: var(--fa-brand-deep);
+  line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 .fa-mealblock.is-unset .fa-mealblock-num { color: #6B6461; }
-.fa-mealblock-unit { margin-left: 2px; font-size: 12px; }
-
+.fa-mealblock-unit { margin-left: 2px; font-size: 14px; }
 .fa-mealblock-sub {
-  margin-left: auto; font-size: 11.5px; color: var(--fa-brand-deep); opacity: .85;
+  display: block; margin-top: 6px; font-size: 11.5px; color: var(--fa-brand-deep); opacity: .85;
 }
 
 .fa-mealblock-body {
-  display: flex; flex-wrap: wrap; gap: 6px;
-  padding: 10px 14px;
+  display: flex; flex-wrap: wrap; gap: 4px;
+  padding: 0 12px 12px;
 }
+.fa-mealblock-body .fa-freetag { padding: 3px 9px; white-space: nowrap; }
+
+/* 「今日つくるもの」の見出しの横の合計 */
+.fa-mealtotal {
+  margin-left: 8px; font-size: 15px; font-weight: 700; color: var(--fa-brand-deep);
+  font-variant-numeric: tabular-nums;
+}
+
 .fa-freetag {
   padding: 4px 11px; border-radius: 999px;
   background: var(--fa-apricot-soft); color: var(--fa-apricot-ink);
