@@ -11,6 +11,7 @@ import { formatDate } from '@/lib/menu'
 import AllergenTiles from '@/components/AllergenTiles'
 import CommunityNews from '@/components/CommunityNews'
 import Link from 'next/link'
+import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useGuardian } from '@/lib/useGuardian'
 import { initialOf } from '@/lib/guardian'
@@ -18,7 +19,7 @@ import { phaseOf, isAhead } from '@/lib/eventStatus'
 import { STATUS_LABEL, type AttendanceStatus } from '@/lib/attendance'
 import { todayStr, nowJST, monthEnd } from '@/lib/date'
 import type { Tables } from '@/lib/database.types'
-import type { Attendance, EventsResponse, FoodEvent } from '@/lib/apiTypes'
+import type { Attendance, EventsResponse, FoodEvent, TodayMenuResponse } from '@/lib/apiTypes'
 import { fetchJson } from '@/lib/useLoadEffect'
 import { saveCachedEvents } from '@/lib/eventsCache'
 
@@ -44,6 +45,8 @@ export default function Home() {
   const [currentYear, setCurrentYear] = useState(() => nowJST().year)
   const [currentMonth, setCurrentMonth] = useState(() => nowJST().month - 1)
   const [upcomingAtt, setUpcomingAtt] = useState<Attendance[]>([])
+  /** 今日の給食の写真（読み込み中は undefined） */
+  const [todayPhoto, setTodayPhoto] = useState<TodayMenuResponse['menu'] | undefined>(undefined)
   const { child, guardian } = useGuardian()
 
   useEffect(() => {
@@ -68,6 +71,8 @@ export default function Home() {
       const r = await fetchJson<EventsResponse>('/api/events')
       if (r.ok) { setEvents(r.json.events); saveCachedEvents(r.json.events) }
     }
+    /* 今日の給食の写真（料理ごとの写真はサーバーからしか読めない） */
+    fetchJson<TodayMenuResponse>('/api/guardian/today-menu').then((r) => setTodayPhoto(r.ok ? r.json.menu : null))
     fetchData()
   }, [schoolId])
 
@@ -179,6 +184,33 @@ export default function Home() {
                   {todayAtt ? '連絡を確認・変更する' : 'おやすみ・遅刻を連絡する'}
                 </Link>
               </section>
+
+              {/* 今日の給食：写真があれば写真、なければ「準備中」 */}
+              <h2 className="fa-subtitle">今日の給食</h2>
+              {todayPhoto ? (
+                <Link href={`/menu/${todayPhoto.id}`} className="fa-card fa-ptoday">
+                  {todayPhoto.photo_url ? (
+                    <Image
+                      src={todayPhoto.photo_url}
+                      alt={todayPhoto.title}
+                      width={1200}
+                      height={800}
+                      sizes="(max-width: 720px) 100vw, 720px"
+                      className="fa-ptoday-photo"
+                    />
+                  ) : (
+                    <div className="fa-ptoday-photo is-empty">写真は準備中です</div>
+                  )}
+                  <span className="fa-ptoday-title">{todayPhoto.title}</span>
+                  <span className="fa-ptoday-more">献立の詳細を見る →</span>
+                </Link>
+              ) : (
+                <div className="fa-card fa-ptoday">
+                  <div className="fa-ptoday-photo is-empty">
+                    {todayPhoto === undefined ? '読み込んでいます…' : '今日の献立は準備中です'}
+                  </div>
+                </div>
+              )}
 
               <h2 className="fa-subtitle">メニュー</h2>
               <div className="fa-pmenu">

@@ -1,4 +1,4 @@
-/* components/EventsPanel.tsx — 管理画面「食育」タブ
+/* components/EventsPanel.tsx — 管理画面「食育活動」タブ
  *
  * 食育イベントの登録・編集・削除。
  * 予告と記録は event_date で自動判定するので、切り替え操作は不要。

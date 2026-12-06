@@ -465,14 +465,14 @@ export default function AdminPage() {
             className={`fa-tab${activeTab === 'bulk' ? ' is-on' : ''}`}
             onClick={() => setActiveTab('bulk')}
           >
-            月間登録
+            献立月間登録
           </button>
           <button
             role="tab" aria-selected={activeTab === 'edit'}
             className={`fa-tab${activeTab === 'edit' ? ' is-on' : ''}`}
             onClick={() => setActiveTab('edit')}
           >
-            編集
+            献立編集
             {draftMenus.length > 0 && <span className="fa-badge">{draftMenus.length}</span>}
           </button>
           <button
@@ -480,21 +480,21 @@ export default function AdminPage() {
             className={`fa-tab${activeTab === 'print' ? ' is-on' : ''}`}
             onClick={() => setActiveTab('print')}
           >
-            献立表
+            献立表作成
           </button>
           <button
             role="tab" aria-selected={activeTab === 'dishes'}
             className={`fa-tab${activeTab === 'dishes' ? ' is-on' : ''}`}
             onClick={() => setActiveTab('dishes')}
           >
-            料理
+            レシピ一覧
           </button>
           <button
             role="tab" aria-selected={activeTab === 'events'}
             className={`fa-tab${activeTab === 'events' ? ' is-on' : ''}`}
             onClick={() => setActiveTab('events')}
           >
-            食育
+            食育活動
           </button>
           <button
             role="tab" aria-selected={activeTab === 'messages'}
@@ -569,7 +569,7 @@ export default function AdminPage() {
           </p>
           <p className="fa-warntext">
             保護者の絞り込み画面では「判断できません」と表示されます。
-            「編集」から順に登録してください。
+            「献立編集」から順に登録してください。
           </p>
           <button
             onClick={() => { setActiveTab('edit'); setListFilter('unchecked') }}
@@ -766,7 +766,7 @@ export default function AdminPage() {
             {shownMenus.length === 0 && (
               <p className="fa-empty">
                 {listFilter === 'all'
-                  ? 'まだ献立がありません。「1日ずつ」か「月間登録」から追加してください。'
+                  ? 'まだ献立がありません。「1日ずつ」か「献立月間登録」から追加してください。'
                   : '該当する献立はありません。'}
               </p>
             )}

@@ -33,14 +33,13 @@ type Props = {
 /** 献立が未登録か調べる先（今日から何日先まで） */
 const LOOKAHEAD_DAYS = 14
 
+/** メニュー。「食数」「1日ずつ」は上の「今日の食数」「今日の献立」から入れるので並べない */
 const MENU_ITEMS: { tab: AdminTab; label: string; sub: string }[] = [
-  { tab: 'meals', label: '食数', sub: '今日の食数・欠席・アレルギー対応' },
-  { tab: 'post', label: '1日ずつ', sub: '1日分の献立を登録する' },
-  { tab: 'bulk', label: '月間登録', sub: 'Excel からまとめて登録する' },
-  { tab: 'edit', label: '編集', sub: '登録した献立を直す・公開する' },
-  { tab: 'print', label: '献立表', sub: '配る・貼る献立表を印刷する' },
-  { tab: 'dishes', label: '料理', sub: '料理とレシピの一覧' },
-  { tab: 'events', label: '食育', sub: '食育の予告と記録・写真・動画' },
+  { tab: 'bulk', label: '献立月間登録', sub: 'Excel からまとめて登録する' },
+  { tab: 'edit', label: '献立編集', sub: '登録した献立を直す・公開する' },
+  { tab: 'print', label: '献立表作成', sub: '配る・貼る献立表を印刷する' },
+  { tab: 'dishes', label: 'レシピ一覧', sub: '料理とレシピの一覧' },
+  { tab: 'events', label: '食育活動', sub: '食育の予告と記録・写真・動画' },
   { tab: 'messages', label: '質問', sub: '保護者からの質問に返信する' },
   { tab: 'children', label: '園児', sub: '園児・保護者・アレルギー・PIN' },
   { tab: 'settings', label: '設定', sub: '写真の種類・アレルギーの扱い など' },
@@ -104,7 +103,7 @@ export default function AdminHome({
               </div>
               {todayMenu.is_published && (
                 <div className="fa-btnrow">
-                  <button onClick={() => onGo('edit')} className="fa-filterbtn">編集で見る</button>
+                  <button onClick={() => onGo('edit')} className="fa-filterbtn">献立編集で見る</button>
                 </div>
               )}
             </>

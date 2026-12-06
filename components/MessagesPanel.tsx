@@ -83,8 +83,9 @@ export default function MessagesPanel({ messages, onReply }: Props) {
               {formatDate(q.menus?.served_date)}　{q.menus?.title}
             </p>
 
-            <div className="fa-bubble">
+            <div className="fa-bubble fa-qbubble-guardian">
               <p className="fa-sender">
+                <span className="fa-qrole">質問</span>
                 {q.sender_name ?? '保護者'}
                 <span className="fa-msgtime">{formatDateTime(q.created_at)}</span>
               </p>
@@ -93,9 +94,9 @@ export default function MessagesPanel({ messages, onReply }: Props) {
 
             {/* 送った返信 */}
             {q.replies.map((r) => (
-              <div key={r.id} className="fa-bubble fa-bubble--reply">
+              <div key={r.id} className="fa-bubble fa-bubble--reply fa-qbubble-staff">
                 <p className="fa-sender">
-                  返信済み
+                  <span className="fa-qrole">園の返信</span>
                   <span className="fa-msgtime">{formatDateTime(r.created_at)}</span>
                 </p>
                 <p className="fa-body">{r.body}</p>

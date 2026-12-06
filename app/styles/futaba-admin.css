@@ -328,14 +328,15 @@
 }
 
 /* 管理画面のタブが5つに増えたぶんの調整 */
+/* 名前が長いタブ（献立月間登録 など）もあるので、スマホは3列、パソコンは折り返して並べる */
 .fa-head .fa-tabs--6 {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 @media (min-width: 700px) {
   .fa-head .fa-tabs--6 {
-    grid-template-columns: repeat(11, minmax(56px, max-content));
-    justify-content: end;
+    display: flex; flex-wrap: wrap; justify-content: flex-end;
   }
+  .fa-head .fa-tabs--6 .fa-tab { padding: 8px 12px; }
 }
 
 /* ==================================================================
@@ -844,3 +845,20 @@
 }
 .fa-titlebtn:hover { opacity: .8; }
 .fa-titlebtn:focus-visible { outline: 2px solid var(--fa-brand); outline-offset: 4px; border-radius: 6px; }
+
+/* 管理画面「質問」：保護者の質問（青・左寄せ）と園の返信（オレンジ・右寄せ）を色で分ける */
+.fa-qbubble-guardian {
+  margin-right: 28px; background: var(--fa-sky-soft);
+  border-left: 4px solid var(--fa-sky);
+}
+.fa-qbubble-guardian .fa-sender { color: var(--fa-sky-ink); opacity: 1; }
+.fa-qbubble-staff {
+  margin-left: 28px; background: var(--fa-brand-soft);
+  border-right: 4px solid var(--fa-brand);
+}
+.fa-qbubble-staff .fa-sender { color: var(--fa-brand-deep); opacity: 1; }
+.fa-qrole {
+  display: inline-block; margin-right: 6px; padding: 1px 8px; border-radius: 999px;
+  font-size: 10.5px; font-weight: 700; color: #fff; background: var(--fa-sky-ink);
+}
+.fa-qbubble-staff .fa-qrole { background: var(--fa-brand-deep); }

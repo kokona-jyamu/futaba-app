@@ -214,7 +214,7 @@ export async function POST(req: Request) {
     if (linkError) {
       return NextResponse.json(
         {
-          error: `献立は登録しましたが、料理を付けられませんでした（${linkError.message}）。「編集」から料理を付けてください。`,
+          error: `献立は登録しましたが、料理を付けられませんでした（${linkError.message}）。「献立編集」から料理を付けてください。`,
         },
         { status: 500 }
       )

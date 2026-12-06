@@ -321,6 +321,13 @@ export type Favorite = {
 
 export type FavoritesResponse = { favorites: Favorite[] }
 
+/* ---------- /api/guardian/today-menu：保護者のホームに出す今日の給食 ---------- */
+
+export type TodayMenuResponse = {
+  /** 今日の公開済みの献立。まだ無ければ null */
+  menu: { id: string; title: string; photo_url: string | null } | null
+}
+
 /* ---------- /api/events/likes：食育イベントのいいね ---------- */
 
 export type EventLikesResponse = {

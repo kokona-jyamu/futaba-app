@@ -157,7 +157,7 @@ export default function MenuBulkPanel({ kinds, library, onNotify, onDone }: Prop
             <p className="fa-warntext">
               {result.skippedDates.map((d) => formatDate(d)).join('、')}
               はすでに献立があるため、登録していません。
-              変更したい場合は「編集」から行ってください。
+              変更したい場合は「献立編集」から行ってください。
             </p>
           </div>
         )}
@@ -293,7 +293,7 @@ export default function MenuBulkPanel({ kinds, library, onNotify, onDone }: Prop
               </p>
               <p className="fa-note" style={{ marginTop: 4 }}>
                 すでにある料理と名前が少し違うだけのもの（例：「みそ汁」と「味噌汁」）は別の料理になります。
-                あとから「料理」タブで直せます。
+                あとから「レシピ一覧」で直せます。
               </p>
             </div>
           )}
