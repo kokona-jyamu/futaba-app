@@ -361,3 +361,34 @@ body {
   border-radius: 12px; background: #000;
 }
 .fa-event-videobox { margin-top: 10px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+
+/* 画面の下に浮かせて出すお知らせ（components/FloatingToast.tsx） */
+.fa-floattoast {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 1000;
+  width: min(560px, calc(100% - 32px));
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px; border-radius: var(--fa-r-sm);
+  background: var(--fa-safe-soft); color: var(--fa-safe-deep);
+  border: 1.5px solid var(--fa-safe);
+  box-shadow: 0 8px 28px rgba(55, 50, 47, .18);
+  font-size: 14px; font-weight: 700; line-height: 1.5;
+  animation: fa-floattoast-in .2s ease-out;
+}
+.fa-floattoast.is-error { background: var(--fa-rose-soft); color: var(--fa-rose-ink); border-color: var(--fa-rose-ink); }
+.fa-floattoast-text { flex: 1; min-width: 0; }
+.fa-floattoast-close {
+  flex: 0 0 auto; padding: 6px 12px; border-radius: 999px;
+  border: 1px solid currentColor; background: var(--fa-card); color: inherit;
+  font-size: 12.5px; font-weight: 700; cursor: pointer;
+}
+@keyframes fa-floattoast-in { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* マイページの各画面から入口に戻るボタン */
+.fa-backbtn {
+  display: inline-flex; align-items: center; margin-bottom: 16px;
+  padding: 8px 16px; border-radius: 999px;
+  border: 1px solid var(--fa-line); background: var(--fa-card); color: var(--fa-ink);
+  font-size: 13.5px; font-weight: 700; cursor: pointer;
+}
+.fa-backbtn:hover { border-color: var(--fa-brand); background: var(--fa-brand-soft); }
