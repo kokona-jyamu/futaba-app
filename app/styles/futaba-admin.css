@@ -857,17 +857,19 @@
 .fa-titlebtn:hover { opacity: .8; }
 .fa-titlebtn:focus-visible { outline: 2px solid var(--fa-brand); outline-offset: 4px; border-radius: 6px; }
 
-/* 管理画面「質問」：保護者の質問（青・左寄せ）と園の返信（オレンジ・右寄せ）を色で分ける */
+/* 管理画面「質問」：LINE のように、保護者の質問は青い吹き出しで左、園の返信はオレンジの吹き出しで右 */
 .fa-qbubble-guardian {
-  margin-right: 28px; background: var(--fa-sky-soft);
-  border-left: 4px solid var(--fa-sky);
+  width: fit-content; max-width: 88%; margin-right: auto;
+  background: #D6E8F8; border-radius: 18px 18px 18px 4px;
 }
 .fa-qbubble-guardian .fa-sender { color: var(--fa-sky-ink); opacity: 1; }
+.fa-qbubble-guardian .fa-body { color: #24496F; }
 .fa-qbubble-staff {
-  margin-left: 28px; background: var(--fa-brand-soft);
-  border-right: 4px solid var(--fa-brand);
+  width: fit-content; max-width: 88%; margin-left: auto;
+  background: #FCDCCF; border-radius: 18px 18px 4px 18px;
 }
 .fa-qbubble-staff .fa-sender { color: var(--fa-brand-deep); opacity: 1; }
+.fa-qbubble-staff .fa-body { color: #6E2A1B; }
 .fa-qrole {
   display: inline-block; margin-right: 6px; padding: 1px 8px; border-radius: 999px;
   font-size: 10.5px; font-weight: 700; color: #fff; background: var(--fa-sky-ink);
