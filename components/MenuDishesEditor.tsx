@@ -3,7 +3,8 @@
  * 「お盆全体」の写真と、種類（主食・汁物・主菜・副菜 など）ごとの料理を登録する。
  *  - 料理は園の料理の一覧から料理名で探して選ぶ。見つからなければ新しい料理として登録する
  *  - 1つの種類に何品でも入れられる（副菜2品など）
- *  - 写真はその日のもの。前回同じ料理を出したときの写真を「前回の写真を使う」で選べる
+ *  - 写真はその日のもの。前に出したことのある料理は、選んだときに前回の写真が自動で入る
+ *    （撮り直したら差し替えられる。外したあとは「前回の写真を使う」で戻せる）
  *  - レシピは料理に付く（直すと、その料理を出したすべての日に反映される）
  * 写真は選んだ時点でアップロードし、保存は親の「公開」「保存」ボタンで行う。
  */
@@ -130,10 +131,13 @@ export default function MenuDishesEditor({
 
   const addDish = (d: { id: string; kind_id: string; name: string }) => {
     if (value.items.some((i) => i.dish_id === d.id)) return
+    /* 前に出したことのある料理は、前回の写真を最初から入れておく（同じ料理を撮り直す手間を省く） */
+    const lastPhoto = libraryOf.get(d.id)?.last_photo_url ?? null
     onChange({
       ...value,
-      items: [...value.items, { dish_id: d.id, kind_id: d.kind_id, name: d.name, photo_url: null }],
+      items: [...value.items, { dish_id: d.id, kind_id: d.kind_id, name: d.name, photo_url: lastPhoto }],
     })
+    if (lastPhoto) onNotify(`「${d.name}」に前回の写真を入れました。撮り直した場合は写真を押して差し替えてください。`)
     setAddingKind(null)
     setQuery('')
   }
@@ -185,6 +189,7 @@ export default function MenuDishesEditor({
                 <span className="fa-dishsearch-name">{d.name}</span>
                 <span className="fa-dishsearch-meta">
                   {d.last_served_date ? `前回 ${formatShort(d.last_served_date)}・${d.times_served}回` : 'まだ出していない'}
+                  {d.last_photo_url && '・写真あり'}
                   {d.has_recipe && '・レシピあり'}
                 </span>
               </button>
