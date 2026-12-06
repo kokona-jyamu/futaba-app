@@ -29,10 +29,24 @@ export const PHOTO_KIND_SUGGESTIONS = [
   '主食', '汁物', '主菜', '副菜', '果物・デザート', '牛乳', 'おやつ',
 ]
 
-/** 写真の置き場所（Supabase Storage の menu-photos バケット）の URL か */
+/** 写真の置き場所（Supabase Storage の menu-photos バケット）の URL か
+ *
+ * 文字列の前方一致だと、環境変数の末尾の「/」や空白で正しい URL まで不正になるため、
+ * URL として読み、同じ Supabase の場所（ホスト）で menu-photos の中かを確かめる。
+ */
 export const isMenuPhotoUrl = (url: string): boolean => {
-  const base = process.env.NEXT_PUBLIC_SUPABASE_URL
-  return !!base && url.startsWith(`${base}/storage/v1/object/public/menu-photos/`)
+  const base = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim()
+  if (!base) return false
+  try {
+    const photo = new URL(url)
+    return (
+      photo.protocol === new URL(base).protocol &&
+      photo.host === new URL(base).host &&
+      photo.pathname.startsWith('/storage/v1/object/public/menu-photos/')
+    )
+  } catch {
+    return false
+  }
 }
 
 /** 写真の URL を検証する（API 用）。空なら null、置き場所の外の URL は不正 */
