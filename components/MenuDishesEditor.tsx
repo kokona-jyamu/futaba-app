@@ -81,7 +81,7 @@ function PhotoSlot({
       <input
         id={id}
         type="file"
-        accept="image/*"
+        accept="image/*,.jpe,.jfif"
         hidden
         onChange={(e) => {
           const file = e.target.files?.[0]

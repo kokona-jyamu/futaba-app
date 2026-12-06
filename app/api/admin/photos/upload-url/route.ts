@@ -16,7 +16,9 @@ import { str, type Body } from '@/lib/parse'
 import type { PhotoUploadUrlResponse } from '@/lib/apiTypes'
 
 /** 受け付ける写真の拡張子 */
-const EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'heic', 'heif']
+const EXTENSIONS = ['jpg', 'jpeg', 'jpe', 'jfif', 'png', 'webp', 'gif', 'heic', 'heif']
+/** JPEG の別の拡張子は、保存するときに .jpg にそろえる（表示の形式を正しく扱わせるため） */
+const SAVE_AS: Record<string, string> = { jpeg: 'jpg', jpe: 'jpg', jfif: 'jpg' }
 
 export async function POST(req: Request) {
   const staff = await requireStaff()
@@ -30,7 +32,7 @@ export async function POST(req: Request) {
 
   const isEvent = body.prefix === 'event'
   const bucket = isEvent ? EVENT_PHOTO_BUCKET : PHOTO_BUCKET
-  const path = `${staff.school_id}/${isEvent ? 'event-' : ''}${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${ext}`
+  const path = `${staff.school_id}/${isEvent ? 'event-' : ''}${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${SAVE_AS[ext] ?? ext}`
 
   const { data, error } = await supabaseAdmin.storage.from(bucket).createSignedUploadUrl(path)
   if (error || !data) {

@@ -255,7 +255,7 @@ body {
 }
 .fa-chip:hover { background: #F5F3F2; }
 .fa-chip:focus-visible { outline: 2px solid var(--fa-brand); outline-offset: 2px; }
-/* 表示義務8品目は文字を太くして見分ける */
+/* 表示義務9品目は文字を太くして見分ける */
 .fa-chip.is-required { font-weight: 700; }
 .fa-chip.is-on {
   padding-left: 8px;

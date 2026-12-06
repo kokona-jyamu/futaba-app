@@ -313,7 +313,7 @@ export default function EventsPanel({
             </div>
           )}
         </div>
-        <input id="event-photo" type="file" accept="image/*" onChange={handlePhoto} hidden />
+        <input id="event-photo" type="file" accept="image/*,.jpe,.jfif" onChange={handlePhoto} hidden />
 
         <label className="fa-label">動画（任意）</label>
         <p className="fa-note" style={{ marginBottom: 8 }}>

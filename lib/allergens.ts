@@ -1,8 +1,8 @@
 /* lib/allergens.ts — アレルゲンのマスタ定義
  *
  * 消費者庁の表示対象品目にもとづく。
- *  - required : 表示義務8品目（えび・かに・くるみ・小麦・そば・卵・乳・落花生）
- *  - optional : 表示推奨20品目
+ *  - required : 表示義務9品目（えび・かに・くるみ・小麦・そば・卵・乳・落花生・カシューナッツ）
+ *  - optional : 表示推奨19品目
  *
  * 園が独自に追加したものは school_allergens テーブルから読み、
  * これらの後ろに並べる。
@@ -31,7 +31,7 @@ export const toAllergenMap = (value: unknown): AllergenMap => {
   return map
 }
 
-/** 表示義務8品目：投稿画面でも常に表示する */
+/** 表示義務9品目：投稿画面でも常に表示する */
 export const REQUIRED_ALLERGENS: AllergenDef[] = [
   { key: 'egg',       label: '卵', required: true },
   { key: 'milk',      label: '乳', required: true },
@@ -41,16 +41,16 @@ export const REQUIRED_ALLERGENS: AllergenDef[] = [
   { key: 'shrimp',    label: 'えび', required: true },
   { key: 'crab',      label: 'かに', required: true },
   { key: 'walnut',    label: 'くるみ', required: true },
+  { key: 'cashew',    label: 'カシューナッツ', required: true },
 ]
 
-/** 表示推奨20品目：「もっと見る」で展開する */
+/** 表示推奨19品目：「もっと見る」で展開する */
 export const OPTIONAL_ALLERGENS: AllergenDef[] = [
   { key: 'almond',    label: 'アーモンド', required: false },
   { key: 'abalone',   label: 'あわび', required: false },
   { key: 'squid',     label: 'いか', required: false },
   { key: 'salmonroe', label: 'いくら', required: false },
   { key: 'orange',    label: 'オレンジ', required: false },
-  { key: 'cashew',    label: 'カシューナッツ', required: false },
   { key: 'kiwi',      label: 'キウイ', required: false },
   { key: 'beef',      label: '牛肉', required: false },
   { key: 'sesame',    label: 'ごま', required: false },

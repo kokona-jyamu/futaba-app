@@ -1,8 +1,8 @@
 /* components/AllergenPicker.tsx
  *
  * アレルゲン選択。
- *  - 義務8品目は常に表示
- *  - 推奨20品目＋園独自は「もっと見る」で展開
+ *  - 義務9品目は常に表示
+ *  - 推奨19品目＋園独自は「もっと見る」で展開
  *  - 「アレルゲンなし」を明示的に選べる（未入力と区別するため）
  *  - 見た目は Material Design 3 のフィルターチップ（文字だけ。選ぶと ✓ が付く）
  */
@@ -106,7 +106,7 @@ export default function AllergenPicker({
         </p>
       )}
 
-      <p className="fa-alggroup">表示義務8品目</p>
+      <p className="fa-alggroup">表示義務9品目</p>
       <div className="fa-chips">{REQUIRED_ALLERGENS.map(chip)}</div>
 
       <button
@@ -115,12 +115,12 @@ export default function AllergenPicker({
         className="fa-expand"
         aria-expanded={open}
       >
-        {open ? '▲ 推奨20品目を閉じる' : `▼ 推奨20品目・独自の食材も選ぶ（${optional.length}件）`}
+        {open ? '▲ 推奨19品目を閉じる' : `▼ 推奨19品目・独自の食材も選ぶ（${optional.length}件）`}
       </button>
 
       {open && (
         <>
-          <p className="fa-alggroup">表示推奨20品目{custom.length > 0 && '・園で追加した食材'}</p>
+          <p className="fa-alggroup">表示推奨19品目{custom.length > 0 && '・園で追加した食材'}</p>
           <div className="fa-chips">{optional.map(chip)}</div>
         </>
       )}

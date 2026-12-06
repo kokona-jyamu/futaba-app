@@ -164,7 +164,7 @@ export default function SettingsPanel({
                 </h3>
                 {freeCount === 0 && (
                   <button onClick={selectAll} className="fa-filterbtn" disabled={saving}>
-                    表示義務8品目を選ぶ
+                    表示義務9品目を選ぶ
                   </button>
                 )}
               </div>

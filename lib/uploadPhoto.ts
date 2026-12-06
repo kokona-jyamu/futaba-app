@@ -13,8 +13,14 @@ import { compressImage } from '@/lib/compressImage'
 
 type Uploaded = { ok: true; path: string; url: string | null } | { ok: false; error: string }
 
+/** .jpe・.jfif（JPEG の別の拡張子）は、端末によって形式が空になるので .jpg の JPEG として扱う */
+const asJpegIfAlias = (file: File): File =>
+  /\.(jpe|jfif)$/i.test(file.name)
+    ? new File([file], file.name.replace(/\.[^.]+$/, '.jpg'), { type: 'image/jpeg' })
+    : file
+
 async function upload(original: File, bucket: string, prefix?: 'event'): Promise<Uploaded> {
-  const file = await compressImage(original)
+  const file = await compressImage(asJpegIfAlias(original))
   const r = await fetchJson<PhotoUploadUrlResponse>('/api/admin/photos/upload-url', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
