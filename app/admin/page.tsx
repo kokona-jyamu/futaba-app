@@ -891,7 +891,7 @@ export default function AdminPage() {
                           className={`fa-btn ${menu.is_published ? 'fa-btn--ghost' : 'fa-btn--primary'}`}
                           style={{ padding: 10, fontSize: 13, width: 'auto' }}
                         >
-                          {menu.is_published ? '下書きに戻す' : '公開する'}
+                          {menu.is_published ? '編集へ' : '公開する'}
                         </button>
                         <button onClick={() => startEdit(menu)} className="fa-btn fa-btn--sky">編集</button>
                         <button onClick={() => deleteMenu(menu.id)} className="fa-btn fa-btn--rose">削除</button>
