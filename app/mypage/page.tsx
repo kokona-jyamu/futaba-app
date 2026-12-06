@@ -14,14 +14,24 @@ import { formatDate, initialOf } from '@/lib/guardian'
 import { THEMES, DEFAULT_THEME, applyTheme, saveThemeLocal, themeOfSettings, type ThemeKey } from '@/lib/theme'
 import AllergenPicker from '@/components/AllergenPicker'
 import PasskeySettings from '@/components/PasskeySettings'
+import FloatingToast from '@/components/FloatingToast'
 import { isAllergyPending, toAllergenMap } from '@/lib/allergens'
 
-type Tab = 'child' | 'allergy' | 'favorites' | 'questions' | 'settings'
+type Tab = 'menu' | 'child' | 'allergy' | 'favorites' | 'questions' | 'settings'
+
+/** マイページの入口（開いたときに並べるボタン） */
+const MY_MENU: { key: Exclude<Tab, 'menu'>; label: string; sub: string }[] = [
+  { key: 'child', label: '園児', sub: 'お子さまの情報（クラス・番号）' },
+  { key: 'allergy', label: 'アレルギー', sub: 'アレルギー情報の確認・変更' },
+  { key: 'favorites', label: 'お気に入り', sub: 'お気に入りの献立・いいねした食育' },
+  { key: 'questions', label: '質問', sub: '栄養士に送った質問と返信' },
+  { key: 'settings', label: '設定', sub: '画面の色・ログインの方法・ログアウト' },
+]
 
 export default function MyPage() {
   const router = useRouter()
   const { loading, guardian, child, signedOut, reload } = useGuardian()
-  const [tab, setTab] = useState<Tab>('child')
+  const [tab, setTab] = useState<Tab>('menu')
   const [message, setMessage] = useState('')
   const [isError, setIsError] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -35,6 +45,13 @@ export default function MyPage() {
   const notify = (text: string, error = false) => {
     setMessage(text)
     setIsError(error)
+  }
+  const closeMessage = useCallback(() => setMessage(''), [])
+
+  /** マイページの中の画面を切り替える（上から表示する） */
+  const go = (next: Tab) => {
+    setTab(next)
+    window.scrollTo({ top: 0 })
   }
 
   useEffect(() => {
@@ -182,29 +199,28 @@ if (!guardian || !child) {
         </div>
       </header>
 
-      <nav className="fa-tabs fa-tabs--5" role="tablist">
-        {([
-          ['child', '園児'],
-          ['allergy', 'アレルギー'],
-          ['favorites', 'お気に入り'],
-          ['questions', '質問'],
-          ['settings', '設定'],
-        ] as const).map(([key, label]) => (
-          <button
-            key={key}
-            role="tab"
-            aria-selected={tab === key}
-            className={`fa-tab${tab === key ? ' is-on' : ''}`}
-            onClick={() => setTab(key)}
-          >
-            {label}
-          </button>
-        ))}
-      </nav>
-
-      {message && (
-        <p className={`fa-toast${isError ? ' is-error' : ''}`} role="status">{message}</p>
+      {/* 開いたときは入口のボタンを並べる。各画面からは「マイページに戻る」で戻る */}
+      {tab === 'menu' ? (
+        <div className="fa-pmenu fa-mymenu">
+          {MY_MENU.map((m) => (
+            <button key={m.key} type="button" onClick={() => go(m.key)} className="fa-pmenu-item">
+              <span className="fa-pmenu-label">
+                {m.label}
+                {m.key === 'allergy' && isAllergyPending(child.allergens, child.allergens_confirmed) && (
+                  <span className="fa-badge">確認中</span>
+                )}
+              </span>
+              <span className="fa-pmenu-sub">{m.sub}</span>
+            </button>
+          ))}
+        </div>
+      ) : (
+        <button type="button" onClick={() => go('menu')} className="fa-backbtn">
+          ← マイページに戻る
+        </button>
       )}
+
+      <FloatingToast message={message} isError={isError} onClose={closeMessage} />
 
       <div className="fa-panel-area">
 

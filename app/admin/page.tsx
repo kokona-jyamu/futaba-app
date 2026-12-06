@@ -27,6 +27,7 @@ import ChildrenPanel from '@/components/ChildrenPanel'
 import MenuPicker from '@/components/MenuPicker'
 import MessagesPanel from '@/components/MessagesPanel'
 import MenuBulkPanel from '@/components/MenuBulkPanel'
+import FloatingToast from '@/components/FloatingToast'
 import AdminHome, { type AdminTab } from '@/components/AdminHome'
 import MenuPrintPanel from '@/components/MenuPrintPanel'
 import DishesPanel from '@/components/DishesPanel'
@@ -110,6 +111,7 @@ export default function AdminPage() {
     setMessage(text)
     setIsError(error)
   }, [])
+  const closeMessage = useCallback(() => setMessage(''), [])
 
   /* ---------------- データ取得 ---------------- */
 
@@ -366,7 +368,7 @@ export default function AdminPage() {
     if (!res.ok) { notify('保存できませんでした。' + json.error, true); return }
 
     setAllMenus((prev) => prev.map((m) => (m.id === editingId ? json.menu : m)))
-    notify('献立を更新しました。')
+    notify(`「${json.menu?.title ?? editForm.title}」を変更しました。`)
     fetchDishes()
     cancelEdit()
   }
@@ -523,11 +525,8 @@ export default function AdminPage() {
         )}
       </header>
 
-      {message && (
-        <p className={`fa-toast fa-noprint${isError ? ' is-error' : ''}`} role="status">
-          {message}
-        </p>
-      )}
+      {/* 結果のお知らせ：画面の下に浮かせて、どこでボタンを押しても見えるようにする */}
+      <FloatingToast message={message} isError={isError} onClose={closeMessage} />
 
       {/* 今日の下書き：どのタブにいても最上部に出す */}
       {activeTab !== 'print' && activeTab !== 'home' && todayDrafts.map((m) => (
