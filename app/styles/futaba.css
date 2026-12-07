@@ -392,3 +392,65 @@ body {
   font-size: 13.5px; font-weight: 700; cursor: pointer;
 }
 .fa-backbtn:hover { border-color: var(--fa-brand); background: var(--fa-brand-soft); }
+
+/* ==================================================================
+   押したときの反応（どの見た目でも効くよう、ここに置く）
+   押している間、ボタンは少し小さくへこみ、色が濃くなる。
+   ================================================================== */
+.fa-btn, .fa-tab, .fa-filterbtn, .fa-chip, .fa-backbtn, .fa-navtab, .fa-logout,
+.fa-floattoast-close, .fa-avatarbtn, .fa-callbtn, .fa-titlebtn,
+.fa-pmenu-item, .fa-homemenu-item, .fa-todo, .fa-homecount, .fa-likeditem {
+  transition: transform .08s ease-out, filter .12s, background .15s, border-color .15s, color .15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.fa-btn:active:not(:disabled), .fa-tab:active, .fa-filterbtn:active:not(:disabled),
+.fa-chip:active, .fa-backbtn:active, .fa-navtab:active, .fa-logout:active,
+.fa-floattoast-close:active, .fa-avatarbtn:active, .fa-callbtn:active, .fa-titlebtn:active {
+  transform: scale(.95);
+  filter: brightness(.88);
+}
+/* 大きなタイルは、へこみ方を控えめに */
+.fa-pmenu-item:active, .fa-homemenu-item:active, .fa-todo:active,
+.fa-homecount:active, .fa-likeditem:active {
+  transform: scale(.98);
+  filter: brightness(.94);
+}
+/* 処理中で押せないボタンは、押せないことが分かるように */
+.fa-btn:disabled { cursor: progress; }
+/* キーボードで選んでいるボタンに枠を出す */
+.fa-btn:focus-visible, .fa-tab:focus-visible, .fa-filterbtn:focus-visible {
+  outline: 2px solid var(--fa-brand-deep); outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fa-btn:active:not(:disabled), .fa-pmenu-item:active, .fa-homemenu-item:active { transform: none; }
+}
+
+/* 通信中（components/GlobalBusy.tsx）：画面の上に流れる帯と「処理中…」 */
+.fa-busy {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 2000; pointer-events: none;
+}
+.fa-busy-bar {
+  height: 3px; overflow: hidden; background: var(--fa-brand-soft);
+}
+.fa-busy-bar::after {
+  content: ''; display: block; width: 40%; height: 100%;
+  background: var(--fa-brand-deep);
+  animation: fa-busy-slide 1s ease-in-out infinite;
+}
+@keyframes fa-busy-slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+.fa-busy-pill {
+  position: absolute; top: calc(10px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 14px; border-radius: 999px;
+  background: var(--fa-ink); color: #FFFFFF;
+  font-size: 12.5px; font-weight: 700; box-shadow: 0 4px 14px rgba(0, 0, 0, .18);
+}
+.fa-busy-spin {
+  width: 13px; height: 13px; border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, .35); border-top-color: #FFFFFF;
+  animation: fa-busy-turn .7s linear infinite;
+}
+@keyframes fa-busy-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .fa-busy-bar::after, .fa-busy-spin { animation-duration: 2.5s; }
+}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Noto_Sans_JP, Geist_Mono } from "next/font/google";
 import ThemeProvider from '@/components/ThemeProvider';
+import GlobalBusy from '@/components/GlobalBusy';
 import "./globals.css";
 import './styles/futaba.css';
 import './styles/futaba-parent.css';
@@ -46,6 +47,8 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         <ThemeProvider />
+        {/* 通信している間、画面の上に「処理中…」を出す */}
+        <GlobalBusy />
         {children}
       </body>
     </html>
