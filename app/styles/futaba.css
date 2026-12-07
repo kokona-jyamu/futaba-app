@@ -454,3 +454,15 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .fa-busy-bar::after, .fa-busy-spin { animation-duration: 2.5s; }
 }
+
+/* ここで名前を挙げていないボタン（管理画面の細かいボタンなど）も、押すとへこむ */
+:where(button, [role="button"]):active:not(:disabled) {
+  transform: scale(.95);
+  filter: brightness(.9);
+}
+:where(button, [role="button"]) {
+  transition: transform .08s ease-out, filter .12s, background .15s, border-color .15s, color .15s;
+  -webkit-tap-highlight-color: transparent;
+}
+/* 押せないボタン（カレンダーの献立のない日など）は動かさない */
+:where(button):disabled { transform: none; }

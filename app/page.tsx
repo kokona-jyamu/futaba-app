@@ -5,14 +5,14 @@
  */
 'use client'
 
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { formatDate } from '@/lib/menu'
 import AllergenTiles from '@/components/AllergenTiles'
 import CommunityNews from '@/components/CommunityNews'
 import Link from 'next/link'
 import Image from 'next/image'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { useGuardian } from '@/lib/useGuardian'
 import { initialOf } from '@/lib/guardian'
 import { phaseOf, isAhead } from '@/lib/eventStatus'
@@ -35,15 +35,46 @@ const MENU_TABS = TABS.filter((t): t is Exclude<Tab, 'ホーム'> => t !== 'ホ�
 const toDateStr = (y: number, m: number, d: number) =>
   `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`
 
-export default function Home() {
+/** アドレスの ?date= が「YYYY-MM-DD」の形か */
+const isDateParam = (v: string | null): v is string => !!v && /^\d{4}-\d{2}-\d{2}$/.test(v)
+
+/**
+ * 開いている画面（?tab=）と、カレンダーで選んだ日（?date=）をアドレスに残す。
+ * 献立の詳細から戻ったときに、同じカレンダー・同じ日に戻れるようにするため。
+ */
+const syncUrl = (tab: Tab, date: string | null) => {
+  const q = new URLSearchParams()
+  if (tab !== 'ホーム') q.set('tab', tab)
+  if (tab === '給食' && date) q.set('date', date)
+  const qs = q.toString()
+  window.history.replaceState(null, '', qs ? `/?${qs}` : '/')
+}
+
+/* useSearchParams を使うため Suspense で囲む（静的に生成するページの決まり） */
+export default function HomePage() {
+  return (
+    <Suspense fallback={<main className="fa-page"><p className="fa-empty">読み込んでいます…</p></main>}>
+      <Home />
+    </Suspense>
+  )
+}
+
+function Home() {
   const router = useRouter()
-  const [activeTab, setActiveTab] = useState<Tab>('ホーム')
+  const searchParams = useSearchParams()
+  /* 献立の詳細から戻ってきたときは、?tab= と ?date= の画面・日を開く */
+  const tabParam = searchParams.get('tab')
+  const dateParam = searchParams.get('date')
+  const initialDate = isDateParam(dateParam) ? dateParam : null
+  const [activeTab, setActiveTab] = useState<Tab>(
+    TABS.includes(tabParam as Tab) ? (tabParam as Tab) : 'ホーム'
+  )
   const [menus, setMenus] = useState<Menu[]>([])
   const [events, setEvents] = useState<FoodEvent[]>([])
-  const [selectedDate, setSelectedDate] = useState<string | null>(null)
-  /* currentMonth は 0〜11（カレンダー描画用） */
-  const [currentYear, setCurrentYear] = useState(() => nowJST().year)
-  const [currentMonth, setCurrentMonth] = useState(() => nowJST().month - 1)
+  const [selectedDate, setSelectedDate] = useState<string | null>(initialDate)
+  /* currentMonth は 0〜11（カレンダー描画用）。選んだ日があれば、その月から */
+  const [currentYear, setCurrentYear] = useState(() => initialDate ? Number(initialDate.slice(0, 4)) : nowJST().year)
+  const [currentMonth, setCurrentMonth] = useState(() => initialDate ? Number(initialDate.slice(5, 7)) - 1 : nowJST().month - 1)
   const [upcomingAtt, setUpcomingAtt] = useState<Attendance[]>([])
   /** 今日の給食の写真（読み込み中は undefined） */
   const [todayPhoto, setTodayPhoto] = useState<TodayMenuResponse['menu'] | undefined>(undefined)
@@ -100,19 +131,25 @@ export default function Home() {
   const attByDate = new Map(upcomingAtt.map((a) => [a.target_date, a]))
   const todayAtt = attByDate.get(today)
 
+  /** カレンダーで日を選ぶ（アドレスにも残す） */
+  const selectDate = (date: string | null) => {
+    setSelectedDate(date)
+    syncUrl('給食', date)
+  }
   const prevMonth = () => {
     if (currentMonth === 0) { setCurrentMonth(11); setCurrentYear((y) => y - 1) }
     else setCurrentMonth((m) => m - 1)
-    setSelectedDate(null)
+    selectDate(null)
   }
   const nextMonth = () => {
     if (currentMonth === 11) { setCurrentMonth(0); setCurrentYear((y) => y + 1) }
     else setCurrentMonth((m) => m + 1)
-    setSelectedDate(null)
+    selectDate(null)
   }
 
   const go = (tab: Tab) => {
     setActiveTab(tab)
+    syncUrl(tab, tab === '給食' ? selectedDate : null)
     window.scrollTo({ top: 0 })
   }
 
@@ -202,7 +239,7 @@ export default function Home() {
                     <div className="fa-ptoday-photo is-empty">写真は準備中です</div>
                   )}
                   <span className="fa-ptoday-title">{todayPhoto.title}</span>
-                  <span className="fa-ptoday-more">献立の詳細を見る →</span>
+                  <span className="fa-ptoday-more"><span className="fa-ptoday-btn">献立の詳細を見る</span></span>
                 </Link>
               ) : (
                 <div className="fa-card fa-ptoday">
@@ -271,7 +308,7 @@ export default function Home() {
                         key={day}
                         className={cls}
                         disabled={!hasMenu}
-                        onClick={() => setSelectedDate(isSelected ? null : dateStr)}
+                        onClick={() => selectDate(isSelected ? null : dateStr)}
                         title={att ? STATUS_LABEL[att.status as AttendanceStatus] : undefined}
                       >
                         {day}
@@ -312,7 +349,7 @@ export default function Home() {
 
                 <div className="fa-grid fa-grid--2">
                   {(selectedDate ? selectedMenus : menus.slice(0, 6)).map((menu) => (
-                    <Link key={menu.id} href={`/menu/${menu.id}`} className="fa-link">
+                    <Link key={menu.id} href={`/menu/${menu.id}?from=calendar`} className="fa-link">
                       <article className="fa-linkcard">
                         <p className="fa-date">{formatDate(menu.served_date)}</p>
                         <p className="fa-linktitle">{menu.title}</p>

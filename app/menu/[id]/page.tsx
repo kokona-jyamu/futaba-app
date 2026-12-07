@@ -16,10 +16,16 @@ import { formatDate, formatIngredients } from '@/lib/menu'
 import { usedAllergens } from '@/lib/allergens'
 import MessageSection from '@/components/MessageSection'
 
-type Props = { params: Promise<{ id: string }> }
+type Props = {
+  params: Promise<{ id: string }>
+  /** from=calendar … 給食のカレンダーから開いた（戻るとカレンダーのその日に戻る） */
+  searchParams: Promise<{ from?: string }>
+}
 
-export default async function MenuDetail({ params }: Props) {
+export default async function MenuDetail({ params, searchParams }: Props) {
   const { id } = await params
+  const { from } = await searchParams
+  const fromCalendar = from === 'calendar'
   const supabase = await createSupabaseServer()
 
   const { data: menu, error } = await supabase
@@ -71,7 +77,21 @@ export default async function MenuDetail({ params }: Props) {
 
   return (
     <main className="fa-page" style={{ maxWidth: 720 }}>
-      <Link href="/" className="fa-back">← 給食だよりに戻る</Link>
+      {fromCalendar ? (
+        <>
+          {/* 給食 › カレンダー › この日。押すとそこへ戻る */}
+          <nav className="fa-crumbs" aria-label="現在の場所">
+            <Link href="/?tab=給食">給食</Link>
+            <span aria-hidden="true">›</span>
+            <Link href={`/?tab=給食&date=${menu.served_date}`}>カレンダー</Link>
+            <span aria-hidden="true">›</span>
+            <span aria-current="page">{formatDate(menu.served_date)}</span>
+          </nav>
+          <Link href={`/?tab=給食&date=${menu.served_date}`} className="fa-back">← カレンダーに戻る</Link>
+        </>
+      ) : (
+        <Link href="/" className="fa-back">← ホームに戻る</Link>
+      )}
 
       <div className="fa-pagehead">
         <p className="fa-date">{formatDate(menu.served_date)}</p>
